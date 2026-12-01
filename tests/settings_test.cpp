@@ -243,6 +243,24 @@ namespace {
     fixture.write("config.toml", "[browser]\nsingle_window = false\n");
     TEST_CHECK(restored.reload() && !restored.settings().browser.singleWindow);
   }
+  void testSingleWindowNewTabPreference() {
+    Fixture fixture;
+    luciole::ConfigService service(fixture.paths());
+    TEST_CHECK(service.reload() && !service.settings().browser.singleWindowNewTab);
+    fixture.write("config.toml", "[browser]\nsingle_window_new_tab = true\n");
+    TEST_CHECK(service.reload() && service.settings().browser.singleWindowNewTab);
+    const std::array off{luciole::OverrideEdit{luciole::BrowserPreference::SingleWindowNewTab, false}};
+    TEST_CHECK(service.saveOverrides(off) == luciole::AtomicWriteState::Durable);
+    luciole::ConfigService restored(fixture.paths());
+    TEST_CHECK(restored.reload() && !restored.settings().browser.singleWindowNewTab);
+    const std::array reset{luciole::OverrideEdit{luciole::BrowserPreference::SingleWindowNewTab, std::nullopt}};
+    TEST_CHECK(restored.saveOverrides(reset) == luciole::AtomicWriteState::Durable);
+    TEST_CHECK(restored.reload() && restored.settings().browser.singleWindowNewTab);
+    fixture.write("config.toml", "[browser]\nsingle_window_new_tab = 'true'\n");
+    TEST_CHECK(!restored.reload() && restored.settings().browser.singleWindowNewTab);
+    fixture.write("config.toml", "[browser]\nsingle_window_new_tab = false\n");
+    TEST_CHECK(restored.reload() && !restored.settings().browser.singleWindowNewTab);
+  }
   void testBackupPreference() {
     Fixture fixture;
     luciole::ConfigService service(fixture.paths());
@@ -1926,6 +1944,7 @@ int main() {
     testPermanentDeletionMenuPreference();
     testRestoreLastWindowPreference();
     testSingleWindowPreference();
+    testSingleWindowNewTabPreference();
     testMillerSettings();
     testMillerParents();
     testCenterTabs();

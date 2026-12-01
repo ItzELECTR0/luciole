@@ -31,6 +31,7 @@ namespace luciole {
     bool switchToNewTab = true;
     bool restoreLastWindow = false;
     bool singleWindow = false;
+    bool singleWindowNewTab = false;
     ViewMode viewMode = ViewMode::List;
     bool rememberFolderViews = false; // Sort and view mode changes apply to the current folder only.
     bool showHidden = false;
@@ -116,6 +117,7 @@ namespace luciole {
     SwitchToNewTab,
     RestoreLastWindow,
     SingleWindow,
+    SingleWindowNewTab,
     ShowHidden,
     ShowBackups,
     AlwaysShowTabBar,
@@ -236,6 +238,7 @@ namespace luciole {
     static constexpr PreferenceKey<bool> SwitchToNewTab{Id::SwitchToNewTab};
     static constexpr PreferenceKey<bool> RestoreLastWindow{Id::RestoreLastWindow};
     static constexpr PreferenceKey<bool> SingleWindow{Id::SingleWindow};
+    static constexpr PreferenceKey<bool> SingleWindowNewTab{Id::SingleWindowNewTab};
     static constexpr PreferenceKey<bool> ShowHidden{Id::ShowHidden};
     static constexpr PreferenceKey<bool> ShowBackups{Id::ShowBackups};
     static constexpr PreferenceKey<bool> AlwaysShowTabBar{Id::AlwaysShowTabBar};

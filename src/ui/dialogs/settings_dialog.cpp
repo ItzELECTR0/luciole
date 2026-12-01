@@ -292,6 +292,21 @@ void SettingsDialog::addGeneralPage() {
       P::SingleWindow, i18n::tr("ui.settings-dialog.single-window"),
       i18n::tr("ui.settings-dialog.launches-and-show-items-requests-open")
   );
+  m_singleWindowNewTabRow = addBool(
+      P::SingleWindowNewTab, i18n::tr("ui.settings-dialog.open-new-tab-on-relaunch"),
+      i18n::tr("ui.settings-dialog.launching-again-without-a-folder")
+  );
+  showNode(m_singleWindowNewTabRow, false);
+  // Opening a new tab on bare relaunch only applies in single-window mode.
+  m_rows[P::SingleWindow.id()] = [this, show = std::move(m_rows.at(P::SingleWindow.id()))] {
+    show();
+    bool shown = m_current.singleWindow;
+    if (shown && !m_query.empty()) {
+      const auto it = std::ranges::find(m_searchRows, m_singleWindowNewTabRow, &SearchRow::node);
+      shown = it != m_searchRows.end() && it->text.contains(m_query);
+    }
+    showNode(m_singleWindowNewTabRow, shown);
+  };
   card(i18n::tr("ui.settings-dialog.deletion-and-drives"));
   addBool(
       P::ConfirmPermanentDeletion, i18n::tr("ui.settings-dialog.confirm-permanent-deletion"),
@@ -695,7 +710,7 @@ void SettingsDialog::applySearch(const std::string& text) {
   }
   bool matched = false;
   for (const auto& row : m_searchRows) {
-    const bool match = row.text.contains(m_query);
+    const bool match = isRowAvailable(row.node) && row.text.contains(m_query);
     showNode(row.node, match);
     if (match) {
       showNode(row.card, true);
@@ -728,7 +743,7 @@ void SettingsDialog::clearSearch() {
   m_query.clear();
   m_search->setValue({});
   for (const auto& row : m_searchRows) {
-    showNode(row.node, true);
+    showNode(row.node, isRowAvailable(row.node));
   }
   for (auto* card : m_cards) {
     showNode(card, true);
@@ -740,8 +755,11 @@ void SettingsDialog::clearSearch() {
   showNode(m_keybindScopeBar, true);
   selectKeybindScope(m_keybindScope);
 }
+bool SettingsDialog::isRowAvailable(const Node* node) const {
+  return node != m_singleWindowNewTabRow || m_current.singleWindow;
+}
 template <class T>
-void SettingsDialog::addRow(
+Node* SettingsDialog::addRow(
     luciole::PreferenceKey<T> key, const std::string& title, std::function<void(const T&)> show,
     std::unique_ptr<Node> control, const std::string& subtitle
 ) {
@@ -754,9 +772,11 @@ void SettingsDialog::addRow(
        .minHeight = subtitle.empty() ? 0.0F : Style::controlHeight},
       std::move(copy), std::move(control)
   );
-  addSearchRow(row.get(), title, subtitle);
+  auto* result = row.get();
+  addSearchRow(result, title, subtitle);
   m_section->addChild(std::move(row));
   m_rows[key.id()] = [this, key, show = std::move(show)] { show(luciole::preferenceValue(m_current, key)); };
+  return result;
 }
 
 template <class T>
@@ -1031,13 +1051,15 @@ void SettingsDialog::selectKeybindScope(std::size_t selected) {
   m_body->requestScrollToOffset(0);
 }
 
-void SettingsDialog::addBool(luciole::PreferenceKey<bool> key, const std::string& title, const std::string& subtitle) {
+Node* SettingsDialog::addBool(luciole::PreferenceKey<bool> key, const std::string& title, const std::string& subtitle) {
   Toggle* control = nullptr;
   auto row = ui::row(
       {.justify = FlexJustify::End, .width = 180.0F},
       ui::toggle({.out = &control, .onChange = [this, key](bool value) { send(key, std::optional(value)); }})
   );
-  addRow<bool>(key, title, [control](bool value) { control->setCheckedImmediate(value); }, std::move(row), subtitle);
+  return addRow<bool>(
+      key, title, [control](bool value) { control->setCheckedImmediate(value); }, std::move(row), subtitle
+  );
 }
 
 void SettingsDialog::addNumber(

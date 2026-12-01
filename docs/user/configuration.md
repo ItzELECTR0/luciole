@@ -104,7 +104,8 @@ All keys belong in `[browser]`. Dimensions are logical pixels. View, zoom and so
 | `show_permanent_deletion` | `false` | Show Delete Permanently in context menus outside Trash; `Shift+Delete` and Trash actions work either way |
 | `switch_to_new_tab` | `true` | Switch to a folder opened in a new tab; disable to keep browsing the current tab |
 | `restore_last_window` | `false` | Reopen the tabs of the last closed window, once, in a new window or at startup without a location |
-| `single_window` | `false` | Keep one window: launches with a path and FileManager1 show-items requests open tabs in it, launches without a path raise it, New Window opens a tab, and tab-moving entries leave the menus |
+| `single_window` | `false` | Keep one window: launches with a path and FileManager1 show-items requests open tabs in it, launches without a path raise it (or open a new tab when `single_window_new_tab` is on), New Window opens a tab, and tab-moving entries leave the menus |
+| `single_window_new_tab` | `false` | When `single_window` is on, launching without a folder opens a new tab in the existing window instead of only raising it |
 | `terminal_command` | `""` | Terminal command with optional arguments, for example `"foot"`; empty uses `$TERMINAL`, then automatic discovery. See [Opening files](opening-files.md) |
 | `sort_by` | `"name"` | `"name"`, `"type"`, `"size"`, `"modified"`, `"accessed"`, `"created"`, `"owner"`, `"group"`, `"permissions"`, `"location"` |
 | `sort_descending` | `false` | Reverse sort direction |

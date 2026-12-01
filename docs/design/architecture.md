@@ -157,7 +157,7 @@ A split belongs to its tab and does not create another tab. Ctrl+T, the plus but
 
 Dragging a tab shows a copy following the pointer and a marker at the drop position. Holding it near either end of an overflowing bar scrolls the bar, releasing it below the toolbar moves it into a new window, and with Single Window on or a single tab the drop stays in the bar. Escape cancels the drag. With `browser.center_tabs`, tabs and the new tab button are centered on the window: a leading spacer mirrors the width of the trailing buttons, shrinking when the tabs need its room, and counts as empty bar. The empty part of the tab bar acts as the title bar: drag moves the window, double-click maximizes or restores it, right-click opens the compositor's window menu where one exists.
 
-Restore Tabs from Last Closed Window consumes the saved session when it restores it, either once in a new window or on a start without a requested location. Single Window routes launches with a path and FileManager1 show-items requests into tabs of the existing window, raises it for a launch without a path and turns New Window into a tab; file picker windows are unaffected.
+Restore Tabs from Last Closed Window consumes the saved session when it restores it, either once in a new window or on a start without a requested location. Single Window routes launches with a path and FileManager1 show-items requests into tabs of the existing window, raises it for a launch without a path (or opens a new tab in it when `single_window_new_tab` is enabled, without consuming the last closed window session), and turns New Window into a tab; file picker windows are unaffected.
 
 ### Places and drives
 

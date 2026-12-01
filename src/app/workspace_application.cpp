@@ -264,8 +264,8 @@ void WorkspaceApplication::start(std::optional<luciole::Location> initial) {
 
 void WorkspaceApplication::open(const luciole::InstanceRequest& request) {
   const auto existing = m_defaults.singleWindow ? browsingWindow() : luciole::WindowId{0};
-  if (existing && request.locations.empty()) {
-    // A bare launch only raises the window.
+  if (existing && request.locations.empty() && !m_defaults.singleWindowNewTab) {
+    // A bare launch only raises the window unless configured to open a new tab.
     auto& host = *m_hosts.at(existing);
     select(existing, m_model.windows().at(existing).selected);
     m_connection.extension<luciole::DesktopIntegration>().activate(request.activationToken, host.surface.wlSurface());
@@ -278,7 +278,7 @@ void WorkspaceApplication::open(const luciole::InstanceRequest& request) {
   auto& host = *m_hosts.at(window);
   luciole::TabId first = 0;
   if (request.locations.empty()) {
-    if (restoreLastWindow(window)) {
+    if (!existing && restoreLastWindow(window)) {
       first = m_model.windows().at(window).selected;
     } else {
       first = newTab(window, std::nullopt);

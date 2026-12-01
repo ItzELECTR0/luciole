@@ -51,7 +51,7 @@ private:
   void addKeybinds();
   void syncKeybinds();
   void selectKeybindScope(std::size_t selected);
-  void addBool(luciole::PreferenceKey<bool> key, const std::string& title, const std::string& subtitle = {});
+  Node* addBool(luciole::PreferenceKey<bool> key, const std::string& title, const std::string& subtitle = {});
   void addNumber(
       luciole::PreferenceKey<int> key, const std::string& title, const std::vector<int>& values,
       std::string suffix = "px", const std::string& subtitle = {}
@@ -63,10 +63,11 @@ private:
       const std::string& subtitle = {}, std::function<void(double)> onPreview = nullptr
   );
   template <class T>
-  void addRow(
+  Node* addRow(
       luciole::PreferenceKey<T> key, const std::string& title, std::function<void(const T&)> show,
       std::unique_ptr<Node> control, const std::string& subtitle = {}
   );
+  bool isRowAvailable(const Node* node) const;
   template <class T> void send(luciole::PreferenceKey<T> key, std::optional<T> value);
   // Makes `row` findable by its page, card, title and subtitle.
   void addSearchRow(Node* row, const std::string& title, const std::string& subtitle);
@@ -89,6 +90,7 @@ private:
   std::string m_pendingStatus;
   bool m_pendingStatusError = false;
   Button* m_clearThumbnails = nullptr;
+  Node* m_singleWindowNewTabRow = nullptr;
   Flex* m_navigation = nullptr;
   ScrollView* m_navigationScroll = nullptr;
   Flex* m_section = nullptr;

@@ -46,7 +46,7 @@ The empty part of the tab bar acts as the window's title bar: drag to move the w
 
 ## Keep everything in one window
 
-Enable **Settings → General → Single Window**. Launching Luciole with a path, or another application asking to show items, then opens tabs in the existing window. Launching without a path raises that window, and **New Window** opens a tab. File picker windows are unaffected.
+Enable **Settings → General → Single Window**. Launching Luciole with a path, or another application asking to show items, then opens tabs in the existing window. Launching without a path raises that window, or opens a new tab in it when **Open New Tab on Relaunch** is also enabled, and **New Window** opens a tab. File picker windows are unaffected.
 
 ## Restore tabs
 
